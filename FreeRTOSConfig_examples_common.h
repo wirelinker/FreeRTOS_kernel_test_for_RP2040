@@ -152,6 +152,7 @@ to exclude the API function. */
 #endif
 
 /* A header file that defines trace macro can be included here. */
+#include "freertos_test_rp2040.h"
 
 #endif /* FREERTOS_CONFIG_H */
 

@@ -16,6 +16,14 @@
 #include "FreeRTOS.h"
 #include "task.h"
 
+
+void vPrintHandleAndValue ( void *handle, uint32_t value )
+{
+    printf("handle=0x%X, value=%u", handle, value);
+}
+
+
+
 // Priorities of our threads - higher numbers are higher priority
 #define TASK_1_PRIORITY      ( tskIDLE_PRIORITY + 1UL )
 #define TASK_2_PRIORITY      ( tskIDLE_PRIORITY + 1UL )
