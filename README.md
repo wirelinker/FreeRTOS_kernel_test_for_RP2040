@@ -1,8 +1,8 @@
 
 ### Test Case Description:
 
-- Task1 priority=1
-- Task2 priority=2
+- Task1 priority = 1
+- Task2 priority = 2
 - mutex1 and mutex2
 
 Test Steps:
@@ -45,9 +45,9 @@ Test Steps:
            - Due to uxPriority != uxPriorityToUse == uxBasePriority
     - c. The following will be true:
         - `if( pxTCB->uxMutexesHeld == uxOnlyOneMutexHeld )`
-           - Due to task1 only hold one mutex.
+           - Due to task1 only holds one mutex.
     - d. The following assertion will fail:
        - `configASSERT( pxTCB != pxCurrentTCB );`
-           - Because task1 is the holder of mutex2 and the `pxCurrentTCB` itself. 
+           - Because task1 is the holder of mutex2 and the `pxCurrentTCB == task1`. 
 
 
