@@ -18,12 +18,31 @@
 #include "semphr.h"
 
 
-uint32_t task1_event_val = 0;
+TaskHandle_t task1_handle, task2_handle, task3_handle, task4_handle;
+
+uint32_t task1_event_val = 0, task2_event_val = 0, task3_event_val = 0, task4_event_val = 0;
 //uint32_t printed_task_handle = 0;
 
-void vGetEventItemValue( uint32_t value)
+void vGetEventItemValue( void *handle, uint32_t value )
 {
-    task1_event_val = value;
+
+    if(handle == task1_handle)
+    {
+        task1_event_val = value;
+    }
+    if(handle == task2_handle)
+    {
+        task2_event_val = value;
+    }
+    if(handle == task3_handle)
+    {
+        task3_event_val = value;
+    }
+    if(handle == task4_handle)
+    {
+        task4_event_val = value;
+    }
+
 }
 
 void vPrintTaskHandle( void * xTaskHandle)
@@ -32,8 +51,8 @@ void vPrintTaskHandle( void * xTaskHandle)
 }
 
 // Priorities of our threads - higher numbers are higher priority
+#define TASK_1_PRIORITY_OTHER_THAN_ORIGINAL ( tskIDLE_PRIORITY + 2UL )
 #define TASK_1_PRIORITY            ( tskIDLE_PRIORITY + 1UL )
-#define TASK_1_LOWER_PRIORITY      ( tskIDLE_PRIORITY + 2UL )
 #define TASK_2_PRIORITY            ( tskIDLE_PRIORITY + 4UL )
 #define TASK_3_PRIORITY            ( tskIDLE_PRIORITY + 3UL )
 #define TASK_4_PRIORITY            ( tskIDLE_PRIORITY + 3UL )
@@ -44,7 +63,6 @@ void vPrintTaskHandle( void * xTaskHandle)
 #define TASK_3_STACK_SIZE configMINIMAL_STACK_SIZE
 #define TASK_4_STACK_SIZE configMINIMAL_STACK_SIZE
 
-TaskHandle_t task1_handle, task2_handle, task3_handle, task4_handle;
 
 SemaphoreHandle_t xSemaphore1;
 SemaphoreHandle_t xSemaphore2;
@@ -77,22 +95,22 @@ void task_1(__unused void *params) {
     }
 
     xSemaphore2 = xSemaphoreCreateMutex();
-    //if( xSemaphore2 )
-    //{
-    //    printf("task1 created mutex2.\n");
+    if( xSemaphore2 )
+    {
+        printf("task1 created mutex2.\n");
 
-    //    xTaskCreate(task_3, "Thread3_core", TASK_3_STACK_SIZE, NULL, TASK_3_PRIORITY, &task3_handle);
-    //    if( task3_handle )
-    //    {
-    //        printf("task1 created task3.\n");
-    //    }
+        xTaskCreate(task_3, "Thread3_core", TASK_3_STACK_SIZE, NULL, TASK_3_PRIORITY, &task3_handle);
+        if( task3_handle )
+        {
+            printf("task1 created task3.\n");
+        }
 
-    //    xTaskCreate(task_4, "Thread4_core", TASK_4_STACK_SIZE, NULL, TASK_4_PRIORITY, &task4_handle);
-    //    if( task4_handle )
-    //    {
-    //        printf("task1 created task4.\n");
-    //    }
-    //}
+        xTaskCreate(task_4, "Thread4_core", TASK_4_STACK_SIZE, NULL, TASK_4_PRIORITY, &task4_handle);
+        if( task4_handle )
+        {
+            printf("task1 created task4.\n");
+        }
+    }
 
     printf("task1 ");
     vPrintTaskHandle((uint32_t *) task1_handle);
@@ -109,6 +127,7 @@ void task_1(__unused void *params) {
 
     while(true) {
 
+        vTaskDelay(500);
         count++;
 
         core_id = portGET_CORE_ID();
@@ -117,31 +136,28 @@ void task_1(__unused void *params) {
 
         printf("task1 on core %d, pri=%d, base_pri=%d, evt_val=%u, ct=%u\n", core_id, pri, pri_base, task1_event_val, count);
 
-        if(count == 5)
+        if(count == 2)
         {
-            vTaskPrioritySet( task1_handle, TASK_1_LOWER_PRIORITY );
-            printf("task1 set priority = 2.\n");
+            vTaskPrioritySet( task1_handle, TASK_1_PRIORITY_OTHER_THAN_ORIGINAL );
+            printf("task1 set priority = %d.\n", TASK_1_PRIORITY_OTHER_THAN_ORIGINAL );
         }
 
-        if(count > 5)
+        if(count == 3)
         {
-            printf("task1 try to take mutex2.\n");
-            if( xSemaphoreTake( xSemaphore2, 500 ) == pdTRUE )
+            printf("task1 try to take mutex[2] and block indefinitely.\n");
+            if( xSemaphoreTake( xSemaphore2, portMAX_DELAY ) == pdTRUE )
             {
-                printf("task1 took mutex2.\n");
+                printf("task1 take mutex[2] success\n");
                 if( xSemaphoreGive( xSemaphore1 ) == pdTRUE )
                 {
-                    printf("task1 released mutex1.\n");
+                    printf("task1 gave mutex[1]\n");
                 }
             }
             else
             {
-                printf("task1 couldn't take mutex2.\n");
+                printf("task1 take mutex[2] failed\n");
             }
         }
-
-
-        vTaskDelay(500);
     }
 }
 
@@ -152,6 +168,7 @@ void task_2(__unused void *params) {
 
     while(true) {
 
+        vTaskDelay(500);
         count++;
 
         core_id = portGET_CORE_ID();
@@ -160,20 +177,19 @@ void task_2(__unused void *params) {
 
         printf("task2 on core %d, pri=%d, base_pri=%d, ct=%u\n", core_id, pri, pri_base, count);
 
-        if(count == 3)
+        if(count == 1)
         {
-            printf("task2 try to take mutex1.\n");
+            printf("task2 take mutex1] try\n");
             /* try to take mutext1 and block indefinitely. */
             if( xSemaphoreTake( xSemaphore1, ( portMAX_DELAY ) ) == pdTRUE )
             {
-                printf("task2 took mutex1.\n");
+                printf("task2 take mutex[1] success\n");
             }
             else
             {
-                printf("task2 couldn't take mutex1.\n");
+                printf("task2 take mutex[1] failed\n");
             }
         }
-        vTaskDelay(500);
     }
 }
 
@@ -192,30 +208,31 @@ void task_3(__unused void *params) {
 
         printf("task3 on core %d, pri=%d, base_pri=%d, ct=%u\n", core_id, pri, pri_base, count);
 
-        printf("task3 try to take mutex2.\n");
-        /* take mutex2 and block wait for 1000 ticks. */
+        printf("task3 take mutex[2] try\n");
+        /* take mutex[2] and block wait for 1000 ticks. */
         if( xSemaphoreTake( xSemaphore2, 1000 ) == pdTRUE )
         {
-            printf("task3 took mutex2.\n");
-            // try to take mutex1 and block wait for 500ms
+            printf("task3 take mutex[2] success\n");
+            // try to take mutex[1] and block wait for 500ms
+            printf("task3 take mutex[1] try\n");
             if( xSemaphoreTake( xSemaphore1, ( TickType_t ) 500 ) == pdTRUE )
             {
-                printf("task3 took mutex1.\n");
+                printf("task3 take mutex[1] success\n");
             }
             else
             {
-                printf("task3 couldn't take mutex1.\n");
+                printf("task3 take mutex[1] failed\n");
             }
 
-            // release mutex2
+            // release mutex[2]
             if( xSemaphoreGive( xSemaphore2 ) == pdTRUE )
             {
-                printf("task3 released mutex2.\n");
+                printf("task3 gave mutex[2]\n");
             }
         }
         else
         {
-            printf("task3 couldn't take mutex2.\n");
+            printf("task3 take mutex[2] failed\n");
         }
     }
 }
@@ -235,29 +252,30 @@ void task_4(__unused void *params) {
 
         printf("task4 on core %d, pri=%d, base_pri=%d, ct=%u\n", core_id, pri, pri_base, count);
 
-        printf("task4 try to take mutex2.\n");
+        printf("task4 take mutex[2] try\n");
         /* take mutex and block 1000 ticks. */
         if( xSemaphoreTake( xSemaphore2, 1000 ) == pdTRUE )
         {
-            printf("task4 took mutex2.\n");
-            // try to take mutex1 and block wait for 500ms
+            printf("task4 take mutex[2] success\n");
+            // try to take mutex[1] and block wait for 500ms
+            printf("task4 take mutex[1] try\n");
             if( xSemaphoreTake( xSemaphore1, ( TickType_t ) 500 ) == pdTRUE )
             {
-                printf("task4 took mutex1.\n");
+                printf("task4 take mutex[1] success\n");
             }
             else
             {
-                printf("task4 couldn't take mutex1.\n");
+                printf("task4 take mutex[1] failed\n");
             }
 
             if( xSemaphoreGive( xSemaphore2 ) == pdTRUE )
             {
-                printf("task4 released mutex2.\n");
+                printf("task4 gave mutex[2]\n");
             }
         }
         else
         {
-            printf("task4 couldn't take mutex2.\n");
+            printf("task4 take mutex[2] failed\n");
         }
     }
 }
