@@ -21,7 +21,6 @@
 TaskHandle_t task1_handle, task2_handle, task3_handle, task4_handle;
 
 uint32_t task1_event_val = 0, task2_event_val = 0, task3_event_val = 0, task4_event_val = 0;
-//uint32_t printed_task_handle = 0;
 
 void vGetEventItemValue( void *handle, uint32_t value )
 {
@@ -175,7 +174,7 @@ void task_2(__unused void *params) {
         pri = uxTaskPriorityGet(task2_handle);
         pri_base = uxTaskBasePriorityGet(task2_handle);
 
-        printf("task2 on core %d, pri=%d, base_pri=%d, ct=%u\n", core_id, pri, pri_base, count);
+        printf("task2 on core %d, pri=%d, base_pri=%d, evt_val=%u, ct=%u\n", core_id, pri, pri_base, task2_event_val, count);
 
         if(count == 1)
         {
@@ -206,7 +205,7 @@ void task_3(__unused void *params) {
         pri = uxTaskPriorityGet(task3_handle);
         pri_base = uxTaskBasePriorityGet(task3_handle);
 
-        printf("task3 on core %d, pri=%d, base_pri=%d, ct=%u\n", core_id, pri, pri_base, count);
+        printf("task3 on core %d, pri=%d, base_pri=%d, evt_val=%u, ct=%u\n", core_id, pri, pri_base, task3_event_val, count);
 
         printf("task3 take mutex[2] try\n");
         /* take mutex[2] and block wait for 1000 ticks. */
@@ -250,7 +249,7 @@ void task_4(__unused void *params) {
         pri = uxTaskPriorityGet(task4_handle);
         pri_base = uxTaskBasePriorityGet(task4_handle);
 
-        printf("task4 on core %d, pri=%d, base_pri=%d, ct=%u\n", core_id, pri, pri_base, count);
+        printf("task4 on core %d, pri=%d, base_pri=%d, evt_val=%u, ct=%u\n", core_id, pri, pri_base, task4_event_val, count);
 
         printf("task4 take mutex[2] try\n");
         /* take mutex and block 1000 ticks. */
